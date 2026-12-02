@@ -22,6 +22,8 @@ from typing import (
     cast,
 )
 
+import extended_mypy_django_plugin.version
+
 from .. import protocols
 from ..discovery import ImportPath
 from . import dependency
@@ -533,7 +535,11 @@ class ReportFactory(Generic[protocols.T_VirtualDependency, protocols.T_Report]):
         virtual_namespace: protocols.ImportPath,
         project_version: str,
         written_dependencies: Sequence[protocols.RenderedVirtualDependency[protocols.T_Report]],
+        version_should_care_about_dmypy: bool = True,
     ) -> str:
+        if not version_should_care_about_dmypy:
+            return extended_mypy_django_plugin.version.VERSION
+
         virtual_dep_hash = self.hasher(
             *(
                 f"{written.virtual_import_path}:{written.summary_hash}".encode()

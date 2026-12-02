@@ -441,6 +441,7 @@ class TestVirtualDependencyInstaller:
                 written_dependencies: Sequence[
                     protocols.RenderedVirtualDependency[protocols.T_Report]
                 ],
+                version_should_care_about_dmypy: bool = True,
             ) -> str:
                 assert project_version == "__project_version__"
                 assert virtual_namespace == ImportPath("__virtual__")

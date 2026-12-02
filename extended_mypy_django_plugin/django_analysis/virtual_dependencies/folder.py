@@ -38,6 +38,7 @@ class VirtualDependencyInstaller(Generic[protocols.T_VirtualDependency, protocol
         destination: pathlib.Path,
         virtual_namespace: protocols.ImportPath,
         report_factory: protocols.ReportFactory[protocols.T_VirtualDependency, protocols.T_Report],
+        version_should_care_about_dmypy: bool = True,
     ) -> protocols.CombinedReport[protocols.T_Report]:
         # Determine what would be written to represent the virtual dependencies
         # And gather each report so we can later combine them into the final report
@@ -66,6 +67,7 @@ class VirtualDependencyInstaller(Generic[protocols.T_VirtualDependency, protocol
             virtual_namespace=virtual_namespace,
             project_version=self.project_version,
             written_dependencies=written_dependencies,
+            version_should_care_about_dmypy=version_should_care_about_dmypy,
         )
 
         # Create our final report

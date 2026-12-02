@@ -52,13 +52,17 @@ class VirtualDependencyHandler(
         project_root: pathlib.Path,
         django_settings_module: str,
         virtual_deps_destination: pathlib.Path,
+        version_should_care_about_dmypy: bool = True,
     ) -> protocols.CombinedReport[protocols.T_Report]:
         return cls.create(
             project_root=project_root, django_settings_module=django_settings_module
-        ).make_report(virtual_deps_destination=virtual_deps_destination)
+        ).make_report(
+            virtual_deps_destination=virtual_deps_destination,
+            version_should_care_about_dmypy=version_should_care_about_dmypy,
+        )
 
     def make_report(
-        self, virtual_deps_destination: pathlib.Path
+        self, virtual_deps_destination: pathlib.Path, version_should_care_about_dmypy: bool = True
     ) -> protocols.CombinedReport[protocols.T_Report]:
         """
         The main orchestration to create the virtual dependencies and the final
@@ -95,6 +99,7 @@ class VirtualDependencyHandler(
                 destination=virtual_deps_destination,
                 virtual_namespace=virtual_namespace,
                 report_factory=report_factory,
+                version_should_care_about_dmypy=version_should_care_about_dmypy,
             )
 
     @classmethod
