@@ -130,6 +130,9 @@ class VirtualDependencyHandler(
     def make_hasher(cls) -> protocols.Hasher:
         return hasher.adler32_hash
 
+    def can_be_imported(self, mod: str) -> bool:
+        return report.default_can_be_imported(mod)
+
     def interface_differentiator(self) -> str:
         return str(time.time()).replace(".", "_")
 

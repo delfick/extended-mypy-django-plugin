@@ -3,6 +3,12 @@
 Changelog
 ---------
 
+.. _release-0.10.2:
+
+0.10.2 - TBD
+
+    * Make it possible to inject how we determine if a module is importable
+
 .. _release-0.10.1:
 
 0.10.1 - 14 July 2026
