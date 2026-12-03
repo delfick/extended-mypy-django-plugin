@@ -5,7 +5,7 @@ Changelog
 
 .. _release-0.10.2:
 
-0.10.2 - TBD
+0.10.2 - 4 December 2026
 
     * Make it possible to inject how we determine if a module is importable
     * Make it possible to make the `__version__` we set from the plugin provider only be the version of this
