@@ -3,6 +3,14 @@
 Changelog
 ---------
 
+.. _release-0.10.2:
+
+0.10.2 - TBD
+
+    * Make it possible to inject how we determine if a module is importable
+    * Make it possible to make the `__version__` we set from the plugin provider only be the version of this
+      library rather than all the hashes from the virtual dependencies (essentially disable dmypy support)
+
 .. _release-0.10.1:
 
 0.10.1 - 14 July 2026

@@ -10,7 +10,19 @@ import re
 import shutil
 import textwrap
 from collections.abc import Callable, Iterator, Mapping, MutableMapping, Sequence, Set
-from typing import TYPE_CHECKING, Generic, Literal, Protocol, TypeVar, cast
+from typing import (
+    TYPE_CHECKING,
+    Generic,
+    Literal,
+    NotRequired,
+    Protocol,
+    TypedDict,
+    TypeVar,
+    Unpack,
+    cast,
+)
+
+import extended_mypy_django_plugin.version
 
 from .. import protocols
 from ..discovery import ImportPath
@@ -22,6 +34,15 @@ regexes = {
     "mod_decl": re.compile(r'^mod = "(?P<mod>[^"]+)"$'),
     "summary_decl": re.compile(r'^summary = "(?P<summary>[^"]+)"$'),
 }
+
+
+def default_can_be_imported(mod: str) -> bool:
+    try:
+        importlib.util.find_spec(mod)
+    except ModuleNotFoundError:
+        return False
+    else:
+        return True
 
 
 @dataclasses.dataclass(frozen=True, kw_only=True)
@@ -199,7 +220,12 @@ class VirtualDependencyScribe(Generic[protocols.T_VirtualDependency, protocols.T
         )
 
     @classmethod
-    def get_report_summary(cls, location: pathlib.Path) -> str | None:
+    def get_report_summary(
+        cls,
+        location: pathlib.Path,
+        *,
+        can_be_imported: Callable[[str], bool] = default_can_be_imported,
+    ) -> str | None:
         """
         Given some location return the summary from that location.
 
@@ -230,13 +256,11 @@ class VirtualDependencyScribe(Generic[protocols.T_VirtualDependency, protocols.T
             # either no mod or not summary, so dependency is corrupt or irrelevant
             return None
 
-        try:
-            importlib.util.find_spec(mod)
-        except ModuleNotFoundError:
+        if can_be_imported(mod):
+            return summary
+        else:
             # If we can't import the module this represents, we assume it doesn't exist
             return None
-        else:
-            return summary
 
     def _get_summary_hash(self) -> str:
         summary = self.virtual_dependency.summary
@@ -511,7 +535,11 @@ class ReportFactory(Generic[protocols.T_VirtualDependency, protocols.T_Report]):
         virtual_namespace: protocols.ImportPath,
         project_version: str,
         written_dependencies: Sequence[protocols.RenderedVirtualDependency[protocols.T_Report]],
+        version_should_care_about_dmypy: bool = True,
     ) -> str:
+        if not version_should_care_about_dmypy:
+            return extended_mypy_django_plugin.version.VERSION
+
         virtual_dep_hash = self.hasher(
             *(
                 f"{written.virtual_import_path}:{written.summary_hash}".encode()
@@ -521,12 +549,17 @@ class ReportFactory(Generic[protocols.T_VirtualDependency, protocols.T_Report]):
         return f"{virtual_namespace}|{project_version}|written_deps:{virtual_dep_hash}"
 
 
+class _OptionalReportFactoryArgs(TypedDict):
+    can_be_imported: NotRequired[Callable[[str], bool]]
+
+
 def make_report_factory(
     *,
     hasher: protocols.Hasher,
     report_maker: protocols.ReportMaker[Report],
     installed_apps_hash: str,
     make_differentiator: Callable[[], str],
+    **optional_kwargs: Unpack[_OptionalReportFactoryArgs],
 ) -> protocols.ReportFactory[protocols.T_VirtualDependency, Report]:
     """
     Make a ReportFactory that's specific to the our implementation of protocols.Report found here
@@ -551,7 +584,9 @@ def make_report_factory(
         report_maker=report_maker,
         report_scribe=report_scribe,
         report_installer=ReportInstaller(
-            _get_report_summary=VirtualDependencyScribe.get_report_summary
+            _get_report_summary=functools.partial(
+                VirtualDependencyScribe.get_report_summary, **optional_kwargs
+            )
         ),
         report_combiner_maker=functools.partial(ReportCombiner, report_maker=report_maker),
         make_empty_virtual_dependency_content=VirtualDependencyScribe.make_empty_virtual_dependency_content,

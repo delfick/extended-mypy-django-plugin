@@ -32,6 +32,7 @@ class VirtualDependencyHandlerBase(
             report_maker=self.get_report_maker(),
             installed_apps_hash=installed_apps_hash,
             make_differentiator=self.interface_differentiator,
+            can_be_imported=self.can_be_imported,
         )
 
     def virtual_dependency_maker(

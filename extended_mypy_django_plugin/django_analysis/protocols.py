@@ -363,6 +363,7 @@ class VirtualDependencyInstaller(Protocol[T_CO_VirtualDependency, T_Report]):
         destination: pathlib.Path,
         virtual_namespace: ImportPath,
         report_factory: ReportFactory[T_CO_VirtualDependency, T_Report],
+        version_should_care_about_dmypy: bool = True,
     ) -> CombinedReport[T_Report]: ...
 
 
@@ -645,6 +646,7 @@ class ReportFactory(Protocol[T_COT_VirtualDependency, T_Report]):
         virtual_namespace: ImportPath,
         project_version: str,
         written_dependencies: Sequence[RenderedVirtualDependency[T_Report]],
+        version_should_care_about_dmypy: bool = True,
     ) -> str:
         """
         Determine a version for the project, such that it only changes if the mypy daemon needs to be restarted
@@ -663,6 +665,7 @@ class VirtualDependencyHandler(Protocol[T_CO_ReportUse]):
         project_root: pathlib.Path,
         django_settings_module: str,
         virtual_deps_destination: pathlib.Path,
+        version_should_care_about_dmypy: bool = True,
     ) -> CombinedReport[T_CO_ReportUse]: ...
 
 
